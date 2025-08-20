@@ -8,6 +8,16 @@ The SMVEC Digital Bus Pass System is a web-based application designed for Sri Ma
 
 Preferred communication style: Simple, everyday language.
 
+## Recent Changes
+
+### August 20, 2025
+- **Landing Page**: Created professional landing page with dual portal access
+- **Admin System Overhaul**: Removed default credentials, implemented secure admin registration
+- **Enhanced Security**: Added proper access controls preventing students from accessing admin functions
+- **Database Schema**: Updated admin model with comprehensive fields (email, department, employee_id, full_name)
+- **Setup Documentation**: Added complete setup instructions for local deployment (README.md)
+- **Deployment Ready**: Created setup scripts and environment configuration templates
+
 ## System Architecture
 
 ### Backend Framework
@@ -19,7 +29,7 @@ Preferred communication style: Simple, everyday language.
 ### Database Design
 The system uses a relational database with three main entities:
 - **Student model**: Stores student credentials, personal information, and registration data
-- **Admin model**: Manages administrator accounts with secure authentication
+- **Admin model**: Enhanced with comprehensive fields including email, department, employee_id, and full_name for secure authentication
 - **Application model**: Tracks bus pass applications with status workflow (pending → approved/rejected)
 
 ### Authentication System
@@ -67,8 +77,17 @@ The system implements a clear state management workflow:
 - **Pillow (PIL)**: Image processing for QR code generation
 
 ### Infrastructure Requirements
-- **Database**: SQLite (default) or configurable via DATABASE_URL environment variable
-- **File storage**: Local filesystem for receipt uploads
+- **Database**: PostgreSQL (recommended) or SQLite for development, configurable via DATABASE_URL environment variable
+- **File storage**: Local filesystem for receipt uploads with organized directory structure
 - **Session management**: Server-side sessions with configurable secret key
+- **Environment Configuration**: .env file support for secure configuration management
 
-The system is designed to be deployment-ready with environment variable configuration for database connections and session secrets, making it suitable for both development and production environments.
+### Setup and Deployment
+- **Complete Documentation**: README.md with step-by-step setup instructions for local deployment
+- **Database Setup Script**: Automated database initialization (setup_database.py)
+- **Environment Template**: .env.example for easy configuration
+- **Local Development**: Full instructions for running on personal laptops (Windows, macOS, Linux)
+- **Production Ready**: Guidelines for production deployment with Nginx/Apache and Gunicorn
+- **Package Management**: Comprehensive dependency list for easy installation
+
+The system is designed to be deployment-ready with comprehensive documentation and setup scripts, making it suitable for both development and production environments across different platforms.
