@@ -1,0 +1,268 @@
+{% extends "base_admin.html" %}
+
+{% block title %}Application Details - SMVEC Admin Portal{% endblock %}
+
+{% block content %}
+<div class="row mb-4">
+    <div class="col-12">
+        <div class="d-flex justify-content-between align-items-center">
+            <div>
+                <h1><i class="fas fa-file-alt me-2"></i>Application #{{ application.id }}</h1>
+                <p class="text-muted">Review student bus pass application</p>
+            </div>
+            <div>
+                <a href="{{ url_for('admin_dashboard') }}" class="btn btn-outline-secondary">
+                    <i class="fas fa-arrow-left me-2"></i>Back to Dashboard
+                </a>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="row">
+    <!-- Left Column: Student and Application Info -->
+    <div class="col-md-8">
+        <!-- Student Information -->
+        <div class="card mb-4">
+            <div class="card-header">
+                <h5 class="mb-0">
+                    <i class="fas fa-user me-2"></i>Student Information
+                </h5>
+            </div>
+            <div class="card-body">
+                <div class="student-info">
+                    <div class="info-row">
+                        <span class="info-label">Full Name:</span>
+                        <span class="info-value">{{ application.student.name }}</span>
+                    </div>
+                    <div class="info-row">
+                        <span class="info-label">Roll Number:</span>
+                        <span class="info-value">{{ application.student.roll_number }}</span>
+                    </div>
+                    <div class="info-row">
+                        <span class="info-label">Email Address:</span>
+                        <span class="info-value">{{ application.student.email }}</span>
+                    </div>
+                    <div class="info-row">
+                        <span class="info-label">Phone Number:</span>
+                        <span class="info-value">{{ application.student.phone }}</span>
+                    </div>
+                    <div class="info-row">
+                        <span class="info-label">Registration Date:</span>
+                        <span class="info-value">{{ application.student.created_at.strftime('%B %d, %Y') }}</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Application Information -->
+        <div class="card mb-4">
+            <div class="card-header">
+                <h5 class="mb-0">
+                    <i class="fas fa-clipboard me-2"></i>Application Details
+                </h5>
+            </div>
+            <div class="card-body">
+                <div class="application-info">
+                    <div class="info-row">
+                        <span class="info-label">Application ID:</span>
+                        <span class="info-value">#{{ application.id }}</span>
+                    </div>
+                    <div class="info-row">
+                        <span class="info-label">Applied On:</span>
+                        <span class="info-value">{{ application.applied_at.strftime('%B %d, %Y at %I:%M %p') }}</span>
+                    </div>
+                    <div class="info-row">
+                        <span class="info-label">Current Status:</span>
+                        <span class="info-value">
+                            {% if application.status == 'pending' %}
+                                <span class="badge badge-pending">Pending Review</span>
+                            {% elif application.status == 'approved' %}
+                                <span class="badge badge-approved">Approved</span>
+                            {% elif application.status == 'rejected' %}
+                                <span class="badge badge-rejected">Rejected</span>
+                            {% endif %}
+                        </span>
+                    </div>
+                    <div class="info-row">
+                        <span class="info-label">Receipt File:</span>
+                        <span class="info-value">{{ application.receipt_filename }}</span>
+                    </div>
+                    {% if application.reviewed_at %}
+                    <div class="info-row">
+                        <span class="info-label">Reviewed On:</span>
+                        <span class="info-value">{{ application.reviewed_at.strftime('%B %d, %Y at %I:%M %p') }}</span>
+                    </div>
+                    {% endif %}
+                    {% if application.reviewer %}
+                    <div class="info-row">
+                        <span class="info-label">Reviewed By:</span>
+                        <span class="info-value">{{ application.reviewer.username }}</span>
+                    </div>
+                    {% endif %}
+                </div>
+
+                {% if application.status == 'rejected' and application.rejection_reason %}
+                <div class="alert alert-danger mt-3">
+                    <h6 class="alert-heading">
+                        <i class="fas fa-exclamation-triangle me-2"></i>Rejection Reason
+                    </h6>
+                    <p class="mb-0">{{ application.rejection_reason }}</p>
+                </div>
+                {% endif %}
+            </div>
+        </div>
+
+        <!-- Receipt Image -->
+        <div class="card mb-4">
+            <div class="card-header">
+                <h5 class="mb-0">
+                    <i class="fas fa-receipt me-2"></i>Fee Receipt
+                </h5>
+            </div>
+            <div class="card-body">
+                <div class="receipt-container">
+                    <img src="{{ url_for('static', filename='../uploads/' + application.receipt_filename) }}" 
+                         alt="Fee Receipt" 
+                         style="max-width: 100%; height: auto; border: 1px solid #ddd;">
+                </div>
+                <div class="text-center mt-3">
+                    <a href="{{ url_for('static', filename='../uploads/' + application.receipt_filename) }}" 
+                       target="_blank" class="btn btn-outline-primary btn-sm">
+                        <i class="fas fa-external-link-alt me-1"></i>View Full Size
+                    </a>
+                </div>
+            </div>
+        </div>
+
+        <!-- OCR Extracted Text -->
+        {% if application.ocr_text %}
+        <div class="card mb-4">
+            <div class="card-header">
+                <h5 class="mb-0">
+                    <i class="fas fa-text-width me-2"></i>Extracted Text (OCR)
+                </h5>
+            </div>
+            <div class="card-body">
+                <div class="ocr-text">{{ application.ocr_text }}</div>
+                <small class="text-muted">
+                    <i class="fas fa-info-circle me-1"></i>
+                    This text was automatically extracted from the uploaded receipt image.
+                </small>
+            </div>
+        </div>
+        {% endif %}
+    </div>
+
+    <!-- Right Column: Actions -->
+    <div class="col-md-4">
+        <div class="card">
+            <div class="card-header">
+                <h5 class="mb-0">
+                    <i class="fas fa-cogs me-2"></i>Actions
+                </h5>
+            </div>
+            <div class="card-body">
+                {% if application.status == 'pending' %}
+                <div class="d-grid gap-2">
+                    <form method="POST" action="{{ url_for('admin_approve', app_id=application.id) }}">
+                        <button type="submit" class="btn btn-success w-100" 
+                                onclick="return confirm('Are you sure you want to approve this application?')">
+                            <i class="fas fa-check me-2"></i>Approve Application
+                        </button>
+                    </form>
+                    
+                    <button type="button" class="btn btn-danger w-100" 
+                            data-bs-toggle="modal" data-bs-target="#rejectModal"
+                            data-app-id="{{ application.id }}">
+                        <i class="fas fa-times me-2"></i>Reject Application
+                    </button>
+                </div>
+                
+                <hr>
+                
+                <div class="alert alert-info">
+                    <h6 class="alert-heading">
+                        <i class="fas fa-info-circle me-2"></i>Review Checklist
+                    </h6>
+                    <ul class="mb-0 small">
+                        <li>Verify student information</li>
+                        <li>Check receipt authenticity</li>
+                        <li>Confirm fee amount and date</li>
+                        <li>Validate payment details</li>
+                    </ul>
+                </div>
+                
+                {% elif application.status == 'approved' %}
+                <div class="alert alert-success text-center">
+                    <i class="fas fa-check-circle fa-2x mb-2"></i>
+                    <h6>Application Approved</h6>
+                    <p class="mb-0 small">Digital bus pass has been generated</p>
+                </div>
+                
+                {% if application.qr_code %}
+                <div class="text-center mb-3">
+                    <h6>Generated QR Code</h6>
+                    <img src="data:image/png;base64,{{ application.qr_code }}" 
+                         alt="QR Code" 
+                         style="width: 120px; height: 120px; border: 1px solid #ddd;">
+                </div>
+                {% endif %}
+                
+                {% elif application.status == 'rejected' %}
+                <div class="alert alert-danger text-center">
+                    <i class="fas fa-times-circle fa-2x mb-2"></i>
+                    <h6>Application Rejected</h6>
+                    <p class="mb-0 small">Student has been notified</p>
+                </div>
+                {% endif %}
+                
+                <hr>
+                
+                <div class="d-grid">
+                    <a href="{{ url_for('admin_dashboard') }}" class="btn btn-outline-secondary">
+                        <i class="fas fa-arrow-left me-2"></i>Back to Dashboard
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Reject Modal -->
+<div class="modal fade" id="rejectModal" tabindex="-1" aria-labelledby="rejectModalLabel" aria-hidden="true">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title" id="rejectModalLabel">
+                    <i class="fas fa-times-circle text-danger me-2"></i>Reject Application
+                </h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <form method="POST" action="{{ url_for('admin_reject', app_id=application.id) }}">
+                <div class="modal-body">
+                    <div class="alert alert-warning">
+                        <i class="fas fa-exclamation-triangle me-2"></i>
+                        Please provide a clear reason for rejecting this application. 
+                        The student will see this message.
+                    </div>
+                    <div class="form-group">
+                        <label for="reason" class="form-label">Rejection Reason <span class="text-danger">*</span></label>
+                        <textarea class="form-control" id="reason" name="reason" rows="4" 
+                                  placeholder="Enter the reason for rejection..." required></textarea>
+                        <div class="form-text">
+                            Be specific about what needs to be corrected or why the application cannot be approved.
+                        </div>
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
+                    <button type="submit" class="btn btn-danger">
+                        <i class="fas fa-times me-2"></i>Reject Application
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+{% endblock %}

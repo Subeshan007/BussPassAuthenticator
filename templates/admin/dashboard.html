@@ -1,0 +1,221 @@
+{% extends "base_admin.html" %}
+
+{% block title %}Admin Dashboard - SMVEC Admin Portal{% endblock %}
+
+{% block content %}
+<div class="row mb-4">
+    <div class="col-12">
+        <h1><i class="fas fa-tachometer-alt me-2"></i>Admin Dashboard</h1>
+        <p class="text-muted">Manage student bus pass applications</p>
+    </div>
+</div>
+
+<!-- Statistics Cards -->
+<div class="stats-grid mb-4">
+    <div class="stat-card">
+        <div class="stat-number text-warning">{{ applications.total if applications.total else 0 }}</div>
+        <div class="stat-label">Total Applications</div>
+    </div>
+    <div class="stat-card">
+        <div class="stat-number text-warning">
+            {% set pending_count = 0 %}
+            {% for application in applications.items %}
+                {% if application.status == 'pending' %}
+                    {% set pending_count = pending_count + 1 %}
+                {% endif %}
+            {% endfor %}
+            {{ pending_count }}
+        </div>
+        <div class="stat-label">Pending Review</div>
+    </div>
+    <div class="stat-card">
+        <div class="stat-number text-success">
+            {% set approved_count = 0 %}
+            {% for application in applications.items %}
+                {% if application.status == 'approved' %}
+                    {% set approved_count = approved_count + 1 %}
+                {% endif %}
+            {% endfor %}
+            {{ approved_count }}
+        </div>
+        <div class="stat-label">Approved</div>
+    </div>
+    <div class="stat-card">
+        <div class="stat-number text-danger">
+            {% set rejected_count = 0 %}
+            {% for application in applications.items %}
+                {% if application.status == 'rejected' %}
+                    {% set rejected_count = rejected_count + 1 %}
+                {% endif %}
+            {% endfor %}
+            {{ rejected_count }}
+        </div>
+        <div class="stat-label">Rejected</div>
+    </div>
+</div>
+
+<!-- Applications Table -->
+<div class="card">
+    <div class="card-header d-flex justify-content-between align-items-center">
+        <h5 class="mb-0">
+            <i class="fas fa-list me-2"></i>Bus Pass Applications
+        </h5>
+        <div>
+            <button onclick="location.reload()" class="btn btn-outline-primary btn-sm">
+                <i class="fas fa-sync me-1"></i>Refresh
+            </button>
+        </div>
+    </div>
+    <div class="card-body p-0">
+        {% if applications.items %}
+        <div class="table-responsive">
+            <table class="table table-hover mb-0">
+                <thead>
+                    <tr>
+                        <th>Student Name</th>
+                        <th>Roll Number</th>
+                        <th>Applied On</th>
+                        <th>Status</th>
+                        <th>Actions</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for application in applications.items %}
+                    <tr>
+                        <td>
+                            <div>
+                                <strong>{{ application.student.name }}</strong><br>
+                                <small class="text-muted">{{ application.student.email }}</small>
+                            </div>
+                        </td>
+                        <td>
+                            <span class="badge bg-light text-dark">{{ application.student.roll_number }}</span>
+                        </td>
+                        <td>
+                            <div>
+                                {{ application.applied_at.strftime('%B %d, %Y') }}<br>
+                                <small class="text-muted">{{ application.applied_at.strftime('%I:%M %p') }}</small>
+                            </div>
+                        </td>
+                        <td>
+                            {% if application.status == 'pending' %}
+                                <span class="badge badge-pending">Pending</span>
+                            {% elif application.status == 'approved' %}
+                                <span class="badge badge-approved">Approved</span>
+                            {% elif application.status == 'rejected' %}
+                                <span class="badge badge-rejected">Rejected</span>
+                            {% endif %}
+                        </td>
+                        <td>
+                            <div class="d-flex gap-2">
+                                <a href="{{ url_for('admin_application_detail', app_id=application.id) }}" 
+                                   class="btn btn-outline-primary btn-sm">
+                                    <i class="fas fa-eye me-1"></i>View
+                                </a>
+                                
+                                {% if application.status == 'pending' %}
+                                <form method="POST" action="{{ url_for('admin_approve', app_id=application.id) }}" class="d-inline">
+                                    <button type="submit" class="btn btn-success btn-sm" 
+                                            onclick="return confirm('Are you sure you want to approve this application?')">
+                                        <i class="fas fa-check me-1"></i>Approve
+                                    </button>
+                                </form>
+                                
+                                <button type="button" class="btn btn-danger btn-sm" 
+                                        data-bs-toggle="modal" data-bs-target="#rejectModal"
+                                        data-app-id="{{ application.id }}">
+                                    <i class="fas fa-times me-1"></i>Reject
+                                </button>
+                                {% endif %}
+                            </div>
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+        {% else %}
+        <div class="text-center py-5">
+            <i class="fas fa-inbox fa-3x text-muted mb-3"></i>
+            <h5 class="text-muted">No Applications Found</h5>
+            <p class="text-muted">Bus pass applications will appear here when students submit them.</p>
+        </div>
+        {% endif %}
+    </div>
+</div>
+
+<!-- Pagination -->
+{% if applications.pages > 1 %}
+<nav aria-label="Applications pagination" class="mt-4">
+    <ul class="pagination justify-content-center">
+        {% if applications.has_prev %}
+        <li class="page-item">
+            <a class="page-link" href="{{ url_for('admin_dashboard', page=applications.prev_num) }}">
+                <i class="fas fa-chevron-left"></i>
+            </a>
+        </li>
+        {% endif %}
+        
+        {% for page_num in applications.iter_pages() %}
+            {% if page_num %}
+                {% if page_num != applications.page %}
+                <li class="page-item">
+                    <a class="page-link" href="{{ url_for('admin_dashboard', page=page_num) }}">{{ page_num }}</a>
+                </li>
+                {% else %}
+                <li class="page-item active">
+                    <span class="page-link">{{ page_num }}</span>
+                </li>
+                {% endif %}
+            {% else %}
+            <li class="page-item disabled">
+                <span class="page-link">...</span>
+            </li>
+            {% endif %}
+        {% endfor %}
+        
+        {% if applications.has_next %}
+        <li class="page-item">
+            <a class="page-link" href="{{ url_for('admin_dashboard', page=applications.next_num) }}">
+                <i class="fas fa-chevron-right"></i>
+            </a>
+        </li>
+        {% endif %}
+    </ul>
+</nav>
+{% endif %}
+
+<!-- Reject Modal -->
+<div class="modal fade" id="rejectModal" tabindex="-1" aria-labelledby="rejectModalLabel" aria-hidden="true">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title" id="rejectModalLabel">
+                    <i class="fas fa-times-circle text-danger me-2"></i>Reject Application
+                </h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <form method="POST" action="">
+                <div class="modal-body">
+                    <div class="alert alert-warning">
+                        <i class="fas fa-exclamation-triangle me-2"></i>
+                        Please provide a clear reason for rejecting this application. 
+                        The student will see this message.
+                    </div>
+                    <div class="form-group">
+                        <label for="reason" class="form-label">Rejection Reason <span class="text-danger">*</span></label>
+                        <textarea class="form-control" id="reason" name="reason" rows="4" 
+                                  placeholder="Enter the reason for rejection..." required></textarea>
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
+                    <button type="submit" class="btn btn-danger">
+                        <i class="fas fa-times me-2"></i>Reject Application
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+{% endblock %}

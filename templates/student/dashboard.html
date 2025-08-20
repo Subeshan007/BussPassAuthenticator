@@ -1,0 +1,189 @@
+{% extends "base_student.html" %}
+
+{% block title %}Dashboard - SMVEC Digital Bus Pass{% endblock %}
+
+{% block content %}
+<div class="row">
+    <div class="col-12">
+        <div class="glass-container">
+            <div class="text-center mb-4">
+                <h1 class="text-white mb-2">
+                    <i class="fas fa-tachometer-alt me-2"></i>Welcome, {{ current_user.name }}
+                </h1>
+                <p class="text-white-50">Roll Number: {{ current_user.roll_number }}</p>
+            </div>
+
+            {% if not application %}
+            <!-- No Application State -->
+            <div class="text-center py-5">
+                <i class="fas fa-bus fa-4x text-white-50 mb-4"></i>
+                <h3 class="text-white mb-3">No Bus Pass Application Found</h3>
+                <p class="text-white-50 mb-4">
+                    You haven't applied for a bus pass yet. Click the button below to start your application.
+                </p>
+                <a href="{{ url_for('student_apply') }}" class="btn btn-primary btn-lg">
+                    <i class="fas fa-plus-circle me-2"></i>Apply for Bus Pass
+                </a>
+            </div>
+
+            {% elif application.status == 'pending' %}
+            <!-- Pending Application State -->
+            <div class="status-card status-pending">
+                <div class="text-center mb-4">
+                    <i class="fas fa-clock fa-4x text-warning mb-3"></i>
+                    <h3 class="text-white">Application Under Review</h3>
+                    <p class="text-white-50">Your bus pass application is being processed by the administration.</p>
+                </div>
+
+                <div class="row mt-4">
+                    <div class="col-md-6">
+                        <h5 class="text-white mb-3">Application Details</h5>
+                        <div class="info-row">
+                            <span class="info-label">Applied On:</span>
+                            <span class="info-value">{{ application.applied_at.strftime('%B %d, %Y at %I:%M %p') }}</span>
+                        </div>
+                        <div class="info-row">
+                            <span class="info-label">Status:</span>
+                            <span class="badge badge-pending">Pending Review</span>
+                        </div>
+                        <div class="info-row">
+                            <span class="info-label">Receipt:</span>
+                            <span class="info-value">{{ application.receipt_filename }}</span>
+                        </div>
+                    </div>
+                    <div class="col-md-6">
+                        <h5 class="text-white mb-3">Next Steps</h5>
+                        <ul class="text-white-50">
+                            <li class="mb-2">Your application is in the review queue</li>
+                            <li class="mb-2">Admin will verify your fee receipt</li>
+                            <li class="mb-2">You'll be notified once processed</li>
+                            <li class="mb-2">Check back regularly for updates</li>
+                        </ul>
+                    </div>
+                </div>
+
+                <div class="text-center mt-4">
+                    <small class="text-white-50">
+                        <i class="fas fa-info-circle me-1"></i>
+                        Processing typically takes 1-2 business days
+                    </small>
+                </div>
+            </div>
+
+            {% elif application.status == 'rejected' %}
+            <!-- Rejected Application State -->
+            <div class="status-card status-rejected">
+                <div class="text-center mb-4">
+                    <i class="fas fa-times-circle fa-4x text-danger mb-3"></i>
+                    <h3 class="text-white">Application Rejected</h3>
+                    <p class="text-white-50">Unfortunately, your bus pass application was not approved.</p>
+                </div>
+
+                <div class="row mt-4">
+                    <div class="col-md-8 mx-auto">
+                        <div class="alert alert-danger">
+                            <h6 class="alert-heading">
+                                <i class="fas fa-exclamation-triangle me-2"></i>Rejection Reason
+                            </h6>
+                            <p class="mb-0">{{ application.rejection_reason }}</p>
+                        </div>
+
+                        <div class="mt-4">
+                            <h5 class="text-white mb-3">Application Details</h5>
+                            <div class="info-row">
+                                <span class="info-label">Applied On:</span>
+                                <span class="info-value">{{ application.applied_at.strftime('%B %d, %Y') }}</span>
+                            </div>
+                            <div class="info-row">
+                                <span class="info-label">Reviewed On:</span>
+                                <span class="info-value">{{ application.reviewed_at.strftime('%B %d, %Y') }}</span>
+                            </div>
+                            <div class="info-row">
+                                <span class="info-label">Status:</span>
+                                <span class="badge badge-rejected">Rejected</span>
+                            </div>
+                        </div>
+
+                        <div class="text-center mt-4">
+                            <a href="{{ url_for('student_apply') }}" class="btn btn-primary">
+                                <i class="fas fa-redo me-2"></i>Apply Again
+                            </a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            {% elif application.status == 'approved' %}
+            <!-- Approved Application - Digital Bus Pass -->
+            <div class="status-card status-approved">
+                <div class="text-center mb-4">
+                    <i class="fas fa-check-circle fa-4x text-success mb-3"></i>
+                    <h3 class="text-white">Bus Pass Approved!</h3>
+                    <p class="text-white-50">Your digital bus pass is ready for use.</p>
+                </div>
+
+                <!-- Digital Bus Pass Card -->
+                <div class="bus-pass">
+                    <div class="bus-pass-header">
+                        <div class="bus-pass-title">Sri Manakula Vinayagar Engineering College</div>
+                        <div class="bus-pass-subtitle">Digital Bus Pass</div>
+                    </div>
+                    
+                    <div class="bus-pass-body">
+                        <div class="student-info">
+                            <h5>{{ current_user.name }}</h5>
+                            <p><strong>Roll Number:</strong> {{ current_user.roll_number }}</p>
+                            <p><strong>Email:</strong> {{ current_user.email }}</p>
+                            <p><strong>Valid From:</strong> {{ application.reviewed_at.strftime('%B %d, %Y') }}</p>
+                        </div>
+                        
+                        <div class="qr-code-section">
+                            <img src="data:image/png;base64,{{ application.qr_code }}" 
+                                 alt="QR Code" 
+                                 style="width: 120px; height: 120px; background: white; padding: 10px; border-radius: 10px;">
+                        </div>
+                    </div>
+                </div>
+
+                <div class="row mt-4">
+                    <div class="col-md-6">
+                        <h5 class="text-white mb-3">Pass Information</h5>
+                        <div class="info-row">
+                            <span class="info-label">Approved On:</span>
+                            <span class="info-value">{{ application.reviewed_at.strftime('%B %d, %Y') }}</span>
+                        </div>
+                        <div class="info-row">
+                            <span class="info-label">Status:</span>
+                            <span class="badge badge-approved">Active</span>
+                        </div>
+                        <div class="info-row">
+                            <span class="info-label">Pass ID:</span>
+                            <span class="info-value">#{{ application.id }}</span>
+                        </div>
+                    </div>
+                    <div class="col-md-6">
+                        <h5 class="text-white mb-3">Instructions</h5>
+                        <ul class="text-white-50">
+                            <li class="mb-2">Show this pass to the bus conductor</li>
+                            <li class="mb-2">QR code will be scanned for verification</li>
+                            <li class="mb-2">Keep your student ID ready if requested</li>
+                            <li class="mb-2">This pass is valid for the current semester</li>
+                        </ul>
+                    </div>
+                </div>
+
+                <div class="text-center mt-4">
+                    <button onclick="printBusPass()" class="btn btn-outline-light me-3">
+                        <i class="fas fa-print me-2"></i>Print Pass
+                    </button>
+                    <button onclick="copyQRData('SMVEC_BUSPASS_{{ current_user.roll_number }}_{{ application.id }}_{{ application.reviewed_at.strftime('%Y%m%d') }}')" 
+                            class="btn btn-outline-light">
+                        <i class="fas fa-copy me-2"></i>Copy QR Data
+                    </button>
+                </div>
+            </div>
+            {% endif %}
+        </div>
+    </div>
+</div>
+{% endblock %}

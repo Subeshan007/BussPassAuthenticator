@@ -1,0 +1,93 @@
+{% extends "base_student.html" %}
+
+{% block title %}Apply for Bus Pass - SMVEC Digital Bus Pass{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center">
+    <div class="col-md-8 col-lg-6">
+        <div class="glass-container">
+            <div class="text-center mb-4">
+                <i class="fas fa-file-upload fa-3x text-white mb-3"></i>
+                <h2 class="text-white mb-2">Apply for Bus Pass</h2>
+                <p class="text-white-50">Upload your fee receipt to apply for a digital bus pass</p>
+            </div>
+
+            <form method="POST" action="{{ url_for('student_apply_post') }}" enctype="multipart/form-data">
+                <div class="mb-4">
+                    <h5 class="text-white mb-3">
+                        <i class="fas fa-user me-2"></i>Student Information
+                    </h5>
+                    <div class="row">
+                        <div class="col-md-6 mb-3">
+                            <label class="form-label">Full Name</label>
+                            <input type="text" class="form-control" value="{{ current_user.name }}" readonly>
+                        </div>
+                        <div class="col-md-6 mb-3">
+                            <label class="form-label">Roll Number</label>
+                            <input type="text" class="form-control" value="{{ current_user.roll_number }}" readonly>
+                        </div>
+                    </div>
+                    <div class="row">
+                        <div class="col-md-6 mb-3">
+                            <label class="form-label">Email Address</label>
+                            <input type="email" class="form-control" value="{{ current_user.email }}" readonly>
+                        </div>
+                        <div class="col-md-6 mb-3">
+                            <label class="form-label">Phone Number</label>
+                            <input type="tel" class="form-control" value="{{ current_user.phone }}" readonly>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="mb-4">
+                    <h5 class="text-white mb-3">
+                        <i class="fas fa-receipt me-2"></i>Fee Receipt Upload
+                    </h5>
+                    
+                    <div class="file-upload-area" id="fileUploadArea">
+                        <i class="fas fa-cloud-upload-alt fa-3x text-white-50 mb-3"></i>
+                        <h5 class="text-white mb-2">Upload Fee Receipt</h5>
+                        <p class="text-white-50 mb-3">
+                            Click here or drag and drop your fee receipt
+                        </p>
+                        <p class="text-white-50 small">
+                            Supported formats: PNG, JPG, JPEG, GIF, PDF (Max 16MB)
+                        </p>
+                    </div>
+                    
+                    <input type="file" 
+                           class="form-control d-none" 
+                           id="receipt" 
+                           name="receipt" 
+                           accept=".png,.jpg,.jpeg,.gif,.pdf"
+                           required>
+                </div>
+
+                <div class="alert alert-info">
+                    <h6 class="alert-heading">
+                        <i class="fas fa-info-circle me-2"></i>Important Instructions
+                    </h6>
+                    <ul class="mb-0">
+                        <li>Upload a clear image of your fee receipt</li>
+                        <li>Ensure all details are visible and readable</li>
+                        <li>Receipt must be for the current semester</li>
+                        <li>Processing typically takes 1-2 business days</li>
+                    </ul>
+                </div>
+
+                <div class="d-grid mb-3">
+                    <button type="submit" class="btn btn-success btn-lg">
+                        <i class="fas fa-paper-plane me-2"></i>Submit Application
+                    </button>
+                </div>
+            </form>
+
+            <div class="text-center">
+                <a href="{{ url_for('student_dashboard') }}" class="btn btn-outline-light">
+                    <i class="fas fa-arrow-left me-2"></i>Back to Dashboard
+                </a>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

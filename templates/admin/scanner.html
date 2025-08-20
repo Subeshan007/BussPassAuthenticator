@@ -1,0 +1,143 @@
+{% extends "base_admin.html" %}
+
+{% block title %}QR Code Scanner - SMVEC Admin Portal{% endblock %}
+
+{% block extra_head %}
+<!-- HTML5 QR Code Scanner -->
+<script src="https://unpkg.com/html5-qrcode" type="text/javascript"></script>
+{% endblock %}
+
+{% block content %}
+<div class="row mb-4">
+    <div class="col-12">
+        <div class="d-flex justify-content-between align-items-center">
+            <div>
+                <h1><i class="fas fa-qrcode me-2"></i>QR Code Scanner</h1>
+                <p class="text-muted">Scan student QR codes to verify bus passes</p>
+            </div>
+            <div>
+                <a href="{{ url_for('admin_dashboard') }}" class="btn btn-outline-secondary">
+                    <i class="fas fa-arrow-left me-2"></i>Back to Dashboard
+                </a>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="row justify-content-center">
+    <div class="col-md-8">
+        <div class="card">
+            <div class="card-header">
+                <h5 class="mb-0">
+                    <i class="fas fa-camera me-2"></i>Camera Scanner
+                </h5>
+            </div>
+            <div class="card-body">
+                <!-- Scanner Status -->
+                <div id="scanner-status" class="alert alert-secondary">
+                    <i class="fas fa-info-circle me-2"></i>Click "Start Scanner" to begin scanning QR codes
+                </div>
+
+                <!-- Scanner Error (hidden by default) -->
+                <div id="scanner-error" class="alert alert-danger" style="display: none;">
+                    <i class="fas fa-exclamation-triangle me-2"></i>
+                    QR code scanner is not available. Please use manual input below.
+                </div>
+
+                <!-- Scanner Controls -->
+                <div class="text-center mb-3">
+                    <button id="start-scanner" class="btn btn-primary me-2">
+                        <i class="fas fa-play me-1"></i>Start Scanner
+                    </button>
+                    <button id="stop-scanner" class="btn btn-secondary" style="display: none;">
+                        <i class="fas fa-stop me-1"></i>Stop Scanner
+                    </button>
+                </div>
+
+                <!-- QR Code Reader -->
+                <div class="scanner-container">
+                    <div id="reader" style="width: 100%; max-width: 500px; margin: 0 auto;"></div>
+                </div>
+
+                <!-- Scanner Result -->
+                <div id="scanner-result" class="scanner-result" style="display: none;"></div>
+            </div>
+        </div>
+
+        <!-- Manual QR Input -->
+        <div class="card mt-4">
+            <div class="card-header">
+                <h5 class="mb-0">
+                    <i class="fas fa-keyboard me-2"></i>Manual QR Code Input
+                </h5>
+            </div>
+            <div class="card-body">
+                <p class="text-muted mb-3">
+                    If camera scanning is not available, you can manually enter the QR code data.
+                </p>
+                
+                <div class="row">
+                    <div class="col-md-8">
+                        <div class="form-group">
+                            <label for="manualQrInput" class="form-label">QR Code Data</label>
+                            <input type="text" class="form-control" id="manualQrInput" 
+                                   placeholder="Enter QR code data manually...">
+                        </div>
+                    </div>
+                    <div class="col-md-4 d-flex align-items-end">
+                        <button id="verifyManualButton" class="btn btn-primary w-100">
+                            <i class="fas fa-search me-1"></i>Verify
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Instructions -->
+        <div class="card mt-4">
+            <div class="card-header">
+                <h5 class="mb-0">
+                    <i class="fas fa-info-circle me-2"></i>Instructions
+                </h5>
+            </div>
+            <div class="card-body">
+                <div class="row">
+                    <div class="col-md-6">
+                        <h6>Camera Scanner</h6>
+                        <ul class="small text-muted">
+                            <li>Click "Start Scanner" to activate camera</li>
+                            <li>Point camera at the QR code</li>
+                            <li>Hold steady until scan completes</li>
+                            <li>Results will appear automatically</li>
+                        </ul>
+                    </div>
+                    <div class="col-md-6">
+                        <h6>Manual Input</h6>
+                        <ul class="small text-muted">
+                            <li>Use when camera is not available</li>
+                            <li>Enter the QR code text manually</li>
+                            <li>Format: SMVEC_BUSPASS_RollNo_AppId_Date</li>
+                            <li>Click "Verify" to check validity</li>
+                        </ul>
+                    </div>
+                </div>
+                
+                <div class="alert alert-info mt-3">
+                    <h6 class="alert-heading">
+                        <i class="fas fa-shield-alt me-2"></i>Valid QR Code Format
+                    </h6>
+                    <code>SMVEC_BUSPASS_{ROLL_NUMBER}_{APPLICATION_ID}_{DATE}</code>
+                    <br>
+                    <small class="text-muted">
+                        Example: SMVEC_BUSPASS_21CSE001_123_20241220
+                    </small>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_scripts %}
+<script src="{{ url_for('static', filename='js/scanner.js') }}"></script>
+{% endblock %}
