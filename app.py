@@ -46,15 +46,4 @@ with app.app_context():
     # Import models here so tables are created
     import models  # noqa: F401
     db.create_all()
-    
-    # Create default admin user if it doesn't exist
-    from models import Admin
-    from werkzeug.security import generate_password_hash
-    
-    if not Admin.query.filter_by(username='admin').first():
-        admin = Admin()
-        admin.username = 'admin'
-        admin.password_hash = generate_password_hash('admin123')
-        db.session.add(admin)
-        db.session.commit()
-        logging.info("Default admin user created: admin/admin123")
+    logging.info("Database tables created successfully")

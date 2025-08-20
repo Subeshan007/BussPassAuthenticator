@@ -42,12 +42,19 @@ def mock_ocr_extraction(filename):
     """Mock OCR text extraction - returns simulated extracted text"""
     return f"Receipt processed from {filename}\nFee Payment: Rs. 5000\nDate: {datetime.now().strftime('%Y-%m-%d')}\nTransaction ID: TXN{uuid.uuid4().hex[:8].upper()}"
 
-# Student Routes
+# Landing and Main Routes
 @app.route('/')
+def landing():
+    if current_user.is_authenticated:
+        if session.get('user_type') == 'student':
+            return redirect(url_for('student_dashboard'))
+        elif session.get('user_type') == 'admin':
+            return redirect(url_for('admin_dashboard'))
+    return render_template('landing.html')
+
+@app.route('/index')
 def index():
-    if current_user.is_authenticated and session.get('user_type') == 'student':
-        return redirect(url_for('student_dashboard'))
-    return redirect(url_for('student_login'))
+    return redirect(url_for('landing'))
 
 @app.route('/login')
 def student_login():
@@ -187,12 +194,86 @@ def logout():
     return redirect(url_for('student_login'))
 
 # Admin Routes
+@app.route('/admin/register')
+def admin_register():
+    # Prevent access if user is already logged in as student
+    if current_user.is_authenticated and session.get('user_type') == 'student':
+        flash('Access denied. Please logout from student account first.', 'error')
+        return redirect(url_for('landing'))
+    return render_template('admin/register.html')
+
+@app.route('/admin/register', methods=['POST'])
+def admin_register_post():
+    # Prevent access if user is already logged in as student
+    if current_user.is_authenticated and session.get('user_type') == 'student':
+        flash('Access denied. Please logout from student account first.', 'error')
+        return redirect(url_for('landing'))
+        
+    username = request.form.get('username')
+    email = request.form.get('email')
+    full_name = request.form.get('full_name')
+    department = request.form.get('department')
+    employee_id = request.form.get('employee_id')
+    password = request.form.get('password')
+    confirm_password = request.form.get('confirm_password')
+    terms = request.form.get('terms')
+    
+    # Validation
+    if not all([username, email, full_name, department, employee_id, password, confirm_password, terms]):
+        flash('Please fill in all required fields', 'error')
+        return render_template('admin/register.html')
+        
+    if password != confirm_password:
+        flash('Passwords do not match', 'error')
+        return render_template('admin/register.html')
+        
+    if not password or len(password) < 8:
+        flash('Password must be at least 8 characters long', 'error')
+        return render_template('admin/register.html')
+    
+    # Check if admin already exists
+    if Admin.query.filter_by(username=username).first():
+        flash('Username already exists', 'error')
+        return render_template('admin/register.html')
+        
+    if Admin.query.filter_by(email=email).first():
+        flash('Email already registered', 'error')
+        return render_template('admin/register.html')
+        
+    if Admin.query.filter_by(employee_id=employee_id).first():
+        flash('Employee ID already registered', 'error')
+        return render_template('admin/register.html')
+    
+    # Create new admin
+    admin = Admin()
+    admin.username = username
+    admin.email = email
+    admin.full_name = full_name
+    admin.department = department
+    admin.employee_id = employee_id
+    admin.password_hash = generate_password_hash(password or '')
+    
+    db.session.add(admin)
+    db.session.commit()
+    
+    flash('Admin account created successfully! Please log in.', 'success')
+    return redirect(url_for('admin_login'))
+
 @app.route('/admin/login')
 def admin_login():
+    # Prevent access if user is already logged in as student
+    if current_user.is_authenticated and session.get('user_type') == 'student':
+        flash('Access denied. Please logout from student account first.', 'error')
+        return redirect(url_for('landing'))
     return render_template('admin/login.html')
 
 @app.route('/admin/login', methods=['POST'])
 def admin_login_post():
+    # Prevent access if user is already logged in as student
+    if current_user.is_authenticated and session.get('user_type') == 'student':
+        flash('Access denied. Please logout from student account first.', 'error')
+        return redirect(url_for('landing'))
+        
     username = request.form.get('username')
     password = request.form.get('password')
     
@@ -214,7 +295,8 @@ def admin_login_post():
 @login_required
 def admin_dashboard():
     if session.get('user_type') != 'admin':
-        return redirect(url_for('student_login'))
+        flash('Access denied. Admin login required.', 'error')
+        return redirect(url_for('landing'))
     
     page = request.args.get('page', 1, type=int)
     applications = Application.query.join(Student).order_by(Application.applied_at.desc()).paginate(
@@ -227,7 +309,8 @@ def admin_dashboard():
 @login_required
 def admin_application_detail(app_id):
     if session.get('user_type') != 'admin':
-        return redirect(url_for('student_login'))
+        flash('Access denied. Admin login required.', 'error')
+        return redirect(url_for('landing'))
     
     application = Application.query.get_or_404(app_id)
     return render_template('admin/application_detail.html', application=application)
@@ -236,7 +319,8 @@ def admin_application_detail(app_id):
 @login_required
 def admin_approve(app_id):
     if session.get('user_type') != 'admin':
-        return redirect(url_for('student_login'))
+        flash('Access denied. Admin login required.', 'error')
+        return redirect(url_for('landing'))
     
     application = Application.query.get_or_404(app_id)
     
@@ -263,7 +347,8 @@ def admin_approve(app_id):
 @login_required
 def admin_reject(app_id):
     if session.get('user_type') != 'admin':
-        return redirect(url_for('student_login'))
+        flash('Access denied. Admin login required.', 'error')
+        return redirect(url_for('landing'))
     
     application = Application.query.get_or_404(app_id)
     reason = request.form.get('reason')
@@ -291,7 +376,8 @@ def admin_reject(app_id):
 @login_required
 def admin_scanner():
     if session.get('user_type') != 'admin':
-        return redirect(url_for('student_login'))
+        flash('Access denied. Admin login required.', 'error')
+        return redirect(url_for('landing'))
     
     return render_template('admin/scanner.html')
 

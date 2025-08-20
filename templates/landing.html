@@ -1,0 +1,119 @@
+{% extends "base_student.html" %}
+
+{% block title %}SMVEC Digital Bus Pass System{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center">
+    <div class="col-lg-10">
+        <div class="glass-container">
+            <!-- Hero Section -->
+            <div class="text-center mb-5">
+                <i class="fas fa-bus fa-4x text-white mb-4"></i>
+                <h1 class="text-white mb-3" style="font-size: 3rem; font-weight: 700;">
+                    SMVEC Digital Bus Pass
+                </h1>
+                <p class="text-white-50 mb-4" style="font-size: 1.2rem;">
+                    Sri Manakula Vinayagar Engineering College<br>
+                    Streamlined Bus Pass Management System
+                </p>
+            </div>
+
+            <!-- Features Section -->
+            <div class="row mb-5">
+                <div class="col-md-4 mb-4">
+                    <div class="text-center">
+                        <i class="fas fa-mobile-alt fa-3x text-info mb-3"></i>
+                        <h4 class="text-white mb-2">Digital Pass</h4>
+                        <p class="text-white-50">Get your bus pass digitally with QR code verification</p>
+                    </div>
+                </div>
+                <div class="col-md-4 mb-4">
+                    <div class="text-center">
+                        <i class="fas fa-clock fa-3x text-success mb-3"></i>
+                        <h4 class="text-white mb-2">Quick Process</h4>
+                        <p class="text-white-50">Fast application processing within 1-2 business days</p>
+                    </div>
+                </div>
+                <div class="col-md-4 mb-4">
+                    <div class="text-center">
+                        <i class="fas fa-shield-alt fa-3x text-warning mb-3"></i>
+                        <h4 class="text-white mb-2">Secure & Safe</h4>
+                        <p class="text-white-50">Secure authentication and encrypted data protection</p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Call to Action -->
+            <div class="row">
+                <div class="col-md-6 mb-4">
+                    <div class="status-card" style="border-left: 4px solid #60A5FA;">
+                        <div class="text-center">
+                            <i class="fas fa-user-graduate fa-3x text-info mb-3"></i>
+                            <h3 class="text-white mb-3">Student Portal</h3>
+                            <p class="text-white-50 mb-4">
+                                Register or login to apply for your digital bus pass
+                            </p>
+                            <div class="d-grid gap-2">
+                                <a href="{{ url_for('student_login') }}" class="btn btn-primary btn-lg">
+                                    <i class="fas fa-sign-in-alt me-2"></i>Student Login
+                                </a>
+                                <a href="{{ url_for('student_register') }}" class="btn btn-outline-light">
+                                    <i class="fas fa-user-plus me-2"></i>New Student? Register
+                                </a>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="col-md-6 mb-4">
+                    <div class="status-card" style="border-left: 4px solid #10b981;">
+                        <div class="text-center">
+                            <i class="fas fa-user-tie fa-3x text-success mb-3"></i>
+                            <h3 class="text-white mb-3">Admin Portal</h3>
+                            <p class="text-white-50 mb-4">
+                                Administrative access for managing bus pass applications
+                            </p>
+                            <div class="d-grid gap-2">
+                                <a href="{{ url_for('admin_login') }}" class="btn btn-success btn-lg">
+                                    <i class="fas fa-shield-alt me-2"></i>Admin Login
+                                </a>
+                                <small class="text-white-50 mt-2">
+                                    <i class="fas fa-lock me-1"></i>Authorized personnel only
+                                </small>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Instructions -->
+            <div class="mt-5 pt-4" style="border-top: 1px solid rgba(255, 255, 255, 0.1);">
+                <div class="row">
+                    <div class="col-md-6">
+                        <h5 class="text-white mb-3">
+                            <i class="fas fa-question-circle me-2"></i>How it Works
+                        </h5>
+                        <ol class="text-white-50">
+                            <li class="mb-2">Register with your college details</li>
+                            <li class="mb-2">Upload your fee payment receipt</li>
+                            <li class="mb-2">Wait for admin approval (1-2 days)</li>
+                            <li class="mb-2">Get your digital pass with QR code</li>
+                        </ol>
+                    </div>
+                    <div class="col-md-6">
+                        <h5 class="text-white mb-3">
+                            <i class="fas fa-info-circle me-2"></i>Requirements
+                        </h5>
+                        <ul class="text-white-50">
+                            <li class="mb-2">Valid college email address</li>
+                            <li class="mb-2">Current semester fee receipt</li>
+                            <li class="mb-2">Clear image or PDF of receipt</li>
+                            <li class="mb-2">Accurate personal information</li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
