@@ -37,7 +37,7 @@ db.init_app(app)
 # Initialize Flask-Login
 login_manager = LoginManager()
 login_manager.init_app(app)
-login_manager.login_view = 'student_login'
+login_manager.login_view = 'student_login'  # type: ignore
 
 # Ensure upload directory exists
 os.makedirs(app.config["UPLOAD_FOLDER"], exist_ok=True)
@@ -52,10 +52,9 @@ with app.app_context():
     from werkzeug.security import generate_password_hash
     
     if not Admin.query.filter_by(username='admin').first():
-        admin = Admin(
-            username='admin',
-            password_hash=generate_password_hash('admin123')
-        )
+        admin = Admin()
+        admin.username = 'admin'
+        admin.password_hash = generate_password_hash('admin123')
         db.session.add(admin)
         db.session.commit()
         logging.info("Default admin user created: admin/admin123")

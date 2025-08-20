@@ -28,7 +28,7 @@ def allowed_file(filename):
 
 def generate_qr_code(data):
     """Generate QR code and return as base64 encoded string"""
-    qr = qrcode.QRCode(version=1, box_size=10, border=5)
+    qr = qrcode.QRCode(version=1, box_size=10, border=5)  # type: ignore
     qr.add_data(data)
     qr.make(fit=True)
     
@@ -98,13 +98,12 @@ def student_register_post():
         return render_template('student/register.html')
     
     # Create new student
-    student = Student(
-        email=email,
-        password_hash=generate_password_hash(password),
-        name=name,
-        roll_number=roll_number,
-        phone=phone
-    )
+    student = Student()
+    student.email = email
+    student.password_hash = generate_password_hash(password or '')
+    student.name = name
+    student.roll_number = roll_number
+    student.phone = phone
     
     db.session.add(student)
     db.session.commit()
@@ -155,7 +154,7 @@ def student_apply_post():
         flash('No file selected', 'error')
         return render_template('student/apply.html')
     
-    if file and allowed_file(file.filename):
+    if file and file.filename and allowed_file(file.filename):
         filename = secure_filename(file.filename)
         # Add timestamp to avoid filename conflicts
         filename = f"{datetime.now().strftime('%Y%m%d_%H%M%S')}_{filename}"
@@ -166,11 +165,10 @@ def student_apply_post():
         ocr_text = mock_ocr_extraction(filename)
         
         # Create application
-        application = Application(
-            student_id=current_user.id,
-            receipt_filename=filename,
-            ocr_text=ocr_text
-        )
+        application = Application()
+        application.student_id = current_user.id
+        application.receipt_filename = filename
+        application.ocr_text = ocr_text
         
         db.session.add(application)
         db.session.commit()
