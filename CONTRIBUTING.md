@@ -1,6 +1,6 @@
-# Contributing to PassPilot
+# Contributing to BussPassAuthenticator
 
-Thank you for your interest in contributing to PassPilot! We welcome contributions from the community.
+Thank you for your interest in contributing to BussPassAuthenticator! We welcome contributions from the community.
 
 ## How to Contribute
 
@@ -79,8 +79,8 @@ We welcome feature suggestions! Please create an issue with:
 
 1. Clone your fork
    ```bash
-   git clone https://github.com/your-username/PassPilot.git
-   cd PassPilot
+   git clone https://github.com/your-username/BussPassAuthenticator.git
+   cd BussPassAuthenticator
    ```
 
 2. Install dependencies
@@ -114,4 +114,4 @@ Examples:
 
 If you have any questions, feel free to create an issue or reach out to the maintainers.
 
-Thank you for contributing to PassPilot! 🚀
+Thank you for contributing to BussPassAuthenticator! 🚀

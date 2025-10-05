@@ -1,7 +1,7 @@
 [project]
-name = "repl-nix-workspace"
+name = "busspassauthenticator"
 version = "0.1.0"
-description = "Add your description here"
+description = "Digital Bus Pass Management System with QR Authentication for SMVEC"
 requires-python = ">=3.11"
 dependencies = [
     "email-validator>=2.2.0",

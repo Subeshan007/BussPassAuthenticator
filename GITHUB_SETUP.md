@@ -1,4 +1,4 @@
-# 🚀 Pushing PassPilot to GitHub
+# 🚀 Pushing BussPassAuthenticator to GitHub
 
 Your project is now ready to be pushed to GitHub! Follow these steps:
 
@@ -8,7 +8,7 @@ Your project is now ready to be pushed to GitHub! Follow these steps:
 2. Click the **"+"** icon in the top-right corner
 3. Select **"New repository"**
 4. Fill in the details:
-   - **Repository name**: `PassPilot` (or your preferred name)
+   - **Repository name**: `BussPassAuthenticator` (or your preferred name)
    - **Description**: Digital Bus Pass Management System for SMVEC
    - **Visibility**: Choose Public or Private
    - ⚠️ **Important**: Do NOT initialize with README, .gitignore, or license (we already have these)
@@ -20,10 +20,10 @@ After creating the repository, GitHub will show you commands. Use these in Power
 
 ```powershell
 # Navigate to your project directory (if not already there)
-cd D:\PassPilot
+cd D:\BussPassAuthenticator
 
 # Add the remote repository (replace YOUR-USERNAME with your GitHub username)
-git remote add origin https://github.com/YOUR-USERNAME/PassPilot.git
+git remote add origin https://github.com/YOUR-USERNAME/BussPassAuthenticator.git
 
 # Verify the remote was added
 git remote -v
@@ -144,7 +144,7 @@ If you want others to contribute:
 
 ```powershell
 # After creating GitHub repo, run these commands:
-git remote add origin https://github.com/YOUR-USERNAME/PassPilot.git
+git remote add origin https://github.com/YOUR-USERNAME/BussPassAuthenticator.git
 git branch -M main
 git push -u origin main
 ```

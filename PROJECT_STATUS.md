@@ -1,6 +1,6 @@
 # ✅ Project Ready for GitHub!
 
-Your PassPilot project is now fully prepared and ready to be pushed to GitHub!
+Your BussPassAuthenticator project is now fully prepared and ready to be pushed to GitHub!
 
 ## 📦 What's Been Prepared
 
@@ -19,7 +19,7 @@ Your PassPilot project is now fully prepared and ready to be pushed to GitHub!
 
 ### Project Structure
 ```
-PassPilot/
+BussPassAuthenticator/
 ├── 📄 Documentation Files
 │   ├── README.md (Comprehensive)
 │   ├── CONTRIBUTING.md
@@ -59,15 +59,15 @@ PassPilot/
 
 1. **Create new repository on GitHub**:
    - Go to https://github.com/new
-   - Name: `PassPilot`
+   - Name: `BussPassAuthenticator`
    - Description: "Digital Bus Pass Management System for SMVEC"
    - Don't initialize with README, .gitignore, or license
    - Click "Create repository"
 
 2. **Push your code**:
    ```powershell
-   # In PowerShell (already in D:\PassPilot)
-   git remote add origin https://github.com/YOUR-USERNAME/PassPilot.git
+   # In PowerShell (already in D:\BussPassAuthenticator)
+   git remote add origin https://github.com/YOUR-USERNAME/BussPassAuthenticator.git
    git branch -M main
    git push -u origin main
    ```
@@ -82,7 +82,7 @@ winget install --id GitHub.cli
 gh auth login
 
 # Create repo and push
-gh repo create PassPilot --public --source=. --remote=origin --push
+gh repo create BussPassAuthenticator --public --source=. --remote=origin --push
 ```
 
 ## 📊 Commit Summary

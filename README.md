@@ -1,4 +1,4 @@
-# PassPilot - Digital Bus Pass Management System
+# BussPassAuthenticator - Digital Bus Pass Management System
 
 A comprehensive web application for managing student bus pass applications at Sri Manakula Vinayagar Engineering College.
 
@@ -31,8 +31,8 @@ Before running this application, ensure you have:
 
 ### 1. Clone the Repository
 ```bash
-git clone https://github.com/yourusername/PassPilot.git
-cd PassPilot
+git clone https://github.com/yourusername/BussPassAuthenticator.git
+cd BussPassAuthenticator
 ```
 
 ### 2. Install Dependencies
@@ -129,7 +129,7 @@ The application will be available at: **http://localhost:5000**
 ## 📁 Project Structure
 
 ```
-PassPilot/
+BussPassAuthenticator/
 ├── app.py                 # Flask application setup and configuration
 ├── main.py               # Application entry point
 ├── models.py             # Database models (Student, Admin, Application)
@@ -297,13 +297,13 @@ server {
     }
 
     location /static {
-        alias /path/to/PassPilot/static;
+        alias /path/to/BussPassAuthenticator/static;
         expires 30d;
     }
 
     location /uploads {
         internal;
-        alias /path/to/PassPilot/uploads;
+        alias /path/to/BussPassAuthenticator/uploads;
     }
 }
 ```

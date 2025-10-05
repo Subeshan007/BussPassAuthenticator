@@ -1,6 +1,6 @@
 # 🚀 Quick Start Guide
 
-Get PassPilot running in 5 minutes!
+Get BussPassAuthenticator running in 5 minutes!
 
 ## Prerequisites
 - Python 3.11+
@@ -10,8 +10,8 @@ Get PassPilot running in 5 minutes!
 
 ```powershell
 # 1. Clone the repository
-git clone https://github.com/YOUR-USERNAME/PassPilot.git
-cd PassPilot
+git clone https://github.com/YOUR-USERNAME/BussPassAuthenticator.git
+cd BussPassAuthenticator
 
 # 2. Install dependencies (using UV - recommended)
 uv sync
