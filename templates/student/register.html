@@ -1,5 +1,7 @@
-{% extends "base_student.html" %}
+HTML
 
+TESTING
+{% extends "base_student.html" %}
 {% block title %}Student Registration - SMVEC Digital Bus Pass{% endblock %}
 
 {% block content %}
@@ -13,6 +15,9 @@
             </div>
 
             <form method="POST" action="{{ url_for('student_register_post') }}" id="register-form">
+                
+                <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+
                 <div class="row">
                     <div class="col-md-6 mb-3">
                         <label for="name" class="form-label">

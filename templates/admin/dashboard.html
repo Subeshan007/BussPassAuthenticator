@@ -3,14 +3,25 @@
 {% block title %}Admin Dashboard - SMVEC Admin Portal{% endblock %}
 
 {% block content %}
+
 <div class="row mb-4">
     <div class="col-12">
-        <h1><i class="fas fa-tachometer-alt me-2"></i>Admin Dashboard</h1>
-        <p class="text-muted">Manage student bus pass applications</p>
+        <div class="glass-container">
+            <div class="d-flex justify-content-between align-items-center">
+                <div>
+                    <h1 class="text-white"><i class="fas fa-tachometer-alt me-2"></i>Admin Dashboard</h1>
+                    <p class="text-white-50">Manage student bus pass applications</p>
+                </div>
+                <div>
+                    <a href="{{ url_for('admin_scanner') }}" class="btn btn-primary">
+                        <i class="fas fa-qrcode me-2"></i>QR Scanner
+                    </a>
+                </div>
+            </div>
+        </div>
     </div>
 </div>
 
-<!-- Statistics Cards -->
 <div class="stats-grid mb-4">
     <div class="stat-card">
         <div class="stat-number text-warning">{{ applications.total if applications.total else 0 }}</div>
@@ -54,7 +65,72 @@
     </div>
 </div>
 
-<!-- Applications Table -->
+<div class="card mb-4">
+    <div class="card-header d-flex justify-content-between align-items-center">
+        <h5 class="mb-0">
+            <i class="fas fa-users me-2"></i>Student Management
+        </h5>
+    </div>
+    <div class="card-body p-0">
+        {% if students %}
+        <div class="table-responsive">
+            <table class="table table-hover mb-0">
+                <thead>
+                    <tr>
+                        <th>Student Name</th>
+                        <th>Roll Number</th>
+                        <th>Email</th>
+                        <th>Phone</th>
+                        <th>Registered On</th>
+                        <th>Actions</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for student in students %}
+                    <tr>
+                        <td>
+                            <strong>{{ student.name }}</strong>
+                        </td>
+                        <td>
+                            <span class="badge bg-light text-dark">{{ student.roll_number }}</span>
+                        </td>
+                        <td>{{ student.email }}</td>
+                        <td>{{ student.phone }}</td>
+                        <td>
+                            <div>
+                                {{ student.created_at.strftime('%B %d, %Y') }}<br>
+                                <small class="text-muted">{{ student.created_at.strftime('%I:%M %p') }}</small>
+                            </div>
+                        </td>
+                        <td>
+                            <div class="d-flex gap-2">
+                                <button type="button" class="btn btn-warning btn-sm" 
+                                        onclick="revokeStudent({{ student.id }})"
+                                        title="Revoke all bus passes">
+                                    <i class="fas fa-ban me-1"></i>Revoke
+                                </button>
+                                <button type="button" class="btn btn-danger btn-sm" 
+                                        onclick="deleteStudent({{ student.id }}, '{{ student.name }}')"
+                                        title="Permanently delete student">
+                                    <i class="fas fa-trash me-1"></i>Delete
+                                </button>
+                            </div>
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+        {% else %}
+        <div class="text-center py-5">
+            <i class="fas fa-users fa-3x text-muted mb-3"></i>
+            <h5 class="text-muted">No Students Found</h5>
+            <p class="text-muted">Registered students will appear here.</p>
+        </div>
+        {% endif %}
+    </div>
+</div>
+
 <div class="card">
     <div class="card-header d-flex justify-content-between align-items-center">
         <h5 class="mb-0">
@@ -112,15 +188,16 @@
                                    class="btn btn-outline-primary btn-sm">
                                     <i class="fas fa-eye me-1"></i>View
                                 </a>
-                                
+
                                 {% if application.status == 'pending' %}
                                 <form method="POST" action="{{ url_for('admin_approve', app_id=application.id) }}" class="d-inline">
+                                    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
                                     <button type="submit" class="btn btn-success btn-sm" 
                                             onclick="return confirm('Are you sure you want to approve this application?')">
                                         <i class="fas fa-check me-1"></i>Approve
                                     </button>
                                 </form>
-                                
+
                                 <button type="button" class="btn btn-danger btn-sm" 
                                         data-bs-toggle="modal" data-bs-target="#rejectModal"
                                         data-app-id="{{ application.id }}">
@@ -144,7 +221,6 @@
     </div>
 </div>
 
-<!-- Pagination -->
 {% if applications.pages > 1 %}
 <nav aria-label="Applications pagination" class="mt-4">
     <ul class="pagination justify-content-center">
@@ -155,7 +231,7 @@
             </a>
         </li>
         {% endif %}
-        
+
         {% for page_num in applications.iter_pages() %}
             {% if page_num %}
                 {% if page_num != applications.page %}
@@ -173,7 +249,7 @@
             </li>
             {% endif %}
         {% endfor %}
-        
+
         {% if applications.has_next %}
         <li class="page-item">
             <a class="page-link" href="{{ url_for('admin_dashboard', page=applications.next_num) }}">
@@ -185,7 +261,6 @@
 </nav>
 {% endif %}
 
-<!-- Reject Modal -->
 <div class="modal fade" id="rejectModal" tabindex="-1" aria-labelledby="rejectModalLabel" aria-hidden="true">
     <div class="modal-dialog">
         <div class="modal-content">
@@ -196,6 +271,7 @@
                 <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
             </div>
             <form method="POST" action="">
+                <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
                 <div class="modal-body">
                     <div class="alert alert-warning">
                         <i class="fas fa-exclamation-triangle me-2"></i>
@@ -218,4 +294,77 @@
         </div>
     </div>
 </div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    // Set up reject modal handler
+    const rejectModal = document.getElementById('rejectModal');
+    if (rejectModal) {
+        rejectModal.addEventListener('show.bs.modal', function (event) {
+            const button = event.relatedTarget;
+            const appId = button.getAttribute('data-app-id');
+            const form = rejectModal.querySelector('form');
+            form.action = '/admin/reject/' + appId;
+        });
+    }
+});
+
+function revokeStudent(studentId) {
+    if (confirm('Are you sure you want to revoke all bus passes for this student?')) {
+        const csrfToken = document.querySelector('meta[name="csrf-token"]').getAttribute('content');
+        
+        fetch(`/admin/revoke_student/${studentId}`, {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/json',
+                'X-CSRFToken': csrfToken
+            }
+        })
+        .then(response => response.json())
+        .then(data => {
+            if (data.success) {
+                alert(data.message);
+                location.reload();
+            } else {
+                alert('Error: ' + data.message);
+            }
+        })
+        .catch(error => {
+            console.error('Error:', error);
+            alert('An error occurred while revoking student access.');
+        });
+    }
+}
+
+function deleteStudent(studentId, studentName) {
+    if (confirm('Are you sure you want to permanently delete student "' + studentName + '" and all their data? This action cannot be undone.')) {
+        if (confirm('This will delete the student account permanently. Are you absolutely sure?')) {
+            const csrfToken = document.querySelector('meta[name="csrf-token"]').getAttribute('content');
+
+            fetch(`/admin/delete_student/${studentId}`, {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                    'X-CSRFToken': csrfToken
+                }
+            })
+            .then(response => response.json())
+            .then(data => {
+                if (data.success) {
+                    alert(data.message);
+                    location.reload();
+                } else {
+                    alert('Error: ' + data.message);
+                }
+            })
+            .catch(error => {
+                console.error('Error:', error);
+                alert('An error occurred while deleting the student.');
+            });
+        }
+    }
+}
+</script>
 {% endblock %}

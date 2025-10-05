@@ -13,6 +13,9 @@
             </div>
 
             <form method="POST" action="{{ url_for('student_login_post') }}">
+                
+                <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+
                 <div class="mb-3">
                     <label for="email" class="form-label">
                         <i class="fas fa-envelope me-2"></i>Email Address

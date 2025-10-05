@@ -20,9 +20,7 @@
 </div>
 
 <div class="row">
-    <!-- Left Column: Student and Application Info -->
     <div class="col-md-8">
-        <!-- Student Information -->
         <div class="card mb-4">
             <div class="card-header">
                 <h5 class="mb-0">
@@ -55,7 +53,6 @@
             </div>
         </div>
 
-        <!-- Application Information -->
         <div class="card mb-4">
             <div class="card-header">
                 <h5 class="mb-0">
@@ -113,7 +110,6 @@
             </div>
         </div>
 
-        <!-- Receipt Image -->
         <div class="card mb-4">
             <div class="card-header">
                 <h5 class="mb-0">
@@ -122,20 +118,22 @@
             </div>
             <div class="card-body">
                 <div class="receipt-container">
-                    <img src="{{ url_for('static', filename='../uploads/' + application.receipt_filename) }}" 
+                    <img src="{{ url_for('uploaded_file', filename=application.receipt_filename) }}" 
                          alt="Fee Receipt" 
-                         style="max-width: 100%; height: auto; border: 1px solid #ddd;">
+                         style="max-width: 100%; height: auto; border: 1px solid #ddd; border-radius: 10px;">
                 </div>
                 <div class="text-center mt-3">
-                    <a href="{{ url_for('static', filename='../uploads/' + application.receipt_filename) }}" 
+                    <a href="{{ url_for('uploaded_file', filename=application.receipt_filename) }}" 
                        target="_blank" class="btn btn-outline-primary btn-sm">
                         <i class="fas fa-external-link-alt me-1"></i>View Full Size
                     </a>
+                    <small class="text-muted d-block mt-2">
+                        <i class="fas fa-file me-1"></i>{{ application.receipt_filename }}
+                    </small>
                 </div>
             </div>
         </div>
 
-        <!-- OCR Extracted Text -->
         {% if application.ocr_text %}
         <div class="card mb-4">
             <div class="card-header">
@@ -154,7 +152,6 @@
         {% endif %}
     </div>
 
-    <!-- Right Column: Actions -->
     <div class="col-md-4">
         <div class="card">
             <div class="card-header">
@@ -166,6 +163,7 @@
                 {% if application.status == 'pending' %}
                 <div class="d-grid gap-2">
                     <form method="POST" action="{{ url_for('admin_approve', app_id=application.id) }}">
+                        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
                         <button type="submit" class="btn btn-success w-100" 
                                 onclick="return confirm('Are you sure you want to approve this application?')">
                             <i class="fas fa-check me-2"></i>Approve Application
@@ -213,8 +211,16 @@
                 <div class="alert alert-danger text-center">
                     <i class="fas fa-times-circle fa-2x mb-2"></i>
                     <h6>Application Rejected</h6>
-                    <p class="mb-0 small">Student has been notified</p>
+                    <p class="mb-0 small">This application is currently inactive.</p>
                 </div>
+                
+                <form method="POST" action="{{ url_for('admin_reapprove', app_id=application.id) }}" class="d-grid gap-2 mt-3">
+                    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                    <button type="submit" class="btn btn-info w-100" 
+                            onclick="return confirm('Are you sure you want to re-approve this application?')">
+                        <i class="fas fa-check-double me-2"></i>Re-approve Application
+                    </button>
+                </form>
                 {% endif %}
                 
                 <hr>
@@ -229,7 +235,6 @@
     </div>
 </div>
 
-<!-- Reject Modal -->
 <div class="modal fade" id="rejectModal" tabindex="-1" aria-labelledby="rejectModalLabel" aria-hidden="true">
     <div class="modal-dialog">
         <div class="modal-content">
@@ -240,6 +245,7 @@
                 <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
             </div>
             <form method="POST" action="{{ url_for('admin_reject', app_id=application.id) }}">
+                <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
                 <div class="modal-body">
                     <div class="alert alert-warning">
                         <i class="fas fa-exclamation-triangle me-2"></i>

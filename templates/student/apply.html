@@ -13,6 +13,9 @@
             </div>
 
             <form method="POST" action="{{ url_for('student_apply_post') }}" enctype="multipart/form-data">
+                
+                <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+
                 <div class="mb-4">
                     <h5 class="text-white mb-3">
                         <i class="fas fa-user me-2"></i>Student Information
